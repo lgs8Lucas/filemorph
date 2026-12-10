@@ -1,0 +1,76 @@
+/**
+ * Contracts shared by every input type. Supporting a new kind of file
+ * (e.g. DOCX, images, EPUB) means implementing `InputFormat` and adding it
+ * to the registry in `./index.ts`; the UI picks it up automatically.
+ */
+
+export interface OutputFormat {
+  /** Stable id, also used as the i18n key `formats.<id>`. */
+  id: string;
+  /** Short label shown on the format card, e.g. "EPUB". */
+  ext: string;
+  /** Option groups the UI should show for this output. */
+  options: OptionGroup[];
+  /** Output depends on extracted text, so it is poor for image-only sources. */
+  needsText?: boolean;
+}
+
+export type OptionGroup = 'metadata' | 'epubLayout' | 'imageWidth';
+
+export interface ConvertOptions {
+  title: string;
+  author: string;
+  /** EPUB: 'text' reflows extracted text; 'images' embeds each page as a picture. */
+  epubMode: 'text' | 'images';
+  /** EPUB (text mode): use the first page as the cover. */
+  epubCover: boolean;
+  /** Width in pixels of rendered page images. */
+  imageWidth: number;
+}
+
+export interface ConvertLabels {
+  pageRange: (from: number, to: number) => string;
+  page: (n: number) => string;
+  contents: string;
+}
+
+export interface Progress {
+  stage: 'extracting' | 'working';
+  done: number;
+  total: number;
+}
+
+export interface ConvertResult {
+  blob: Blob;
+  fileName: string;
+}
+
+/** A file that was opened successfully and can be converted. */
+export interface Source {
+  file: File;
+  /** Page count, when the input has pages. */
+  pageCount?: number;
+  /** Metadata found in the file, used to prefill options. */
+  metadata: { title: string; author: string };
+  outputs: OutputFormat[];
+  /** Resolves to true when the file has little or no extractable text. */
+  isImageOnly(): Promise<boolean>;
+  convert(
+    outputId: string,
+    options: ConvertOptions,
+    labels: ConvertLabels,
+    onProgress: (p: Progress) => void,
+  ): Promise<ConvertResult>;
+  dispose(): void;
+}
+
+export interface InputFormat {
+  id: string;
+  /** Label shown in the list of accepted types, e.g. "PDF". */
+  label: string;
+  /** Values for the file input's `accept` attribute. */
+  accept: string[];
+  matches(file: File): boolean;
+  /** Throws when the file cannot be opened. */
+  open(file: File): Promise<Source>;
+}

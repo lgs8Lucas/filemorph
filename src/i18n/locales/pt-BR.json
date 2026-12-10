@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "FileMorph",
+    "tagline": "Converta seus arquivos para outros formatos — direto no navegador.",
+    "privacy": "Seus arquivos nunca saem do seu dispositivo: tudo é processado localmente."
+  },
+  "drop": {
+    "title": "Solte um arquivo aqui",
+    "or": "ou",
+    "browse": "escolha um arquivo",
+    "loadError": "Não foi possível abrir este arquivo. Ele pode estar corrompido ou protegido por senha.",
+    "unsupported": "Este tipo de arquivo ainda não é suportado. Suportados: {{types}}.",
+    "supported": "Suportados: {{types}}"
+  },
+  "file": {
+    "pages_one": "{{count}} página",
+    "pages_other": "{{count}} páginas",
+    "change": "Escolher outro arquivo",
+    "imageOnly": "Este arquivo tem pouco ou nenhum texto selecionável (pode ser digitalizado). Formatos de texto ficarão quase vazios — prefira EPUB com imagens das páginas, PNG ou JPG."
+  },
+  "formats": {
+    "heading": "Converter para",
+    "epub": "E-book para Kindle, Kobo, Apple Books…",
+    "docx": "Documento editável do Microsoft Word",
+    "html": "Página web com títulos e parágrafos",
+    "md": "Texto marcado para notas e documentação",
+    "txt": "Só o texto, sem formatação",
+    "png": "Uma imagem sem perdas por página",
+    "jpg": "Uma imagem comprimida por página"
+  },
+  "options": {
+    "heading": "Opções",
+    "title": "Título",
+    "author": "Autor",
+    "epubMode": "Conteúdo do EPUB",
+    "epubText": "Texto ajustável",
+    "epubTextHint": "Se adapta a qualquer tela; o layout e as imagens se perdem.",
+    "epubImages": "Imagens das páginas",
+    "epubImagesHint": "Mantém a aparência exata; ideal para PDFs digitalizados ou ilustrados.",
+    "cover": "Usar a primeira página como capa",
+    "imageWidth": "Largura da imagem (px)"
+  },
+  "convert": {
+    "button": "Converter para {{format}}",
+    "extracting": "Lendo texto… página {{done}} de {{total}}",
+    "working": "Convertendo… {{done}} de {{total}}",
+    "starting": "Preparando…",
+    "done": "Pronto! {{file}} ({{size}})",
+    "downloadAgain": "Baixar novamente",
+    "error": "A conversão falhou: {{message}}"
+  },
+  "labels": {
+    "pageRange": "Páginas {{from}}–{{to}}",
+    "page": "Página {{n}}",
+    "contents": "Sumário"
+  },
+  "footer": {
+    "note": "A conversão de texto usa a camada de texto do arquivo; layouts complexos (colunas, tabelas) são simplificados."
+  },
+  "language": "Idioma"
+}

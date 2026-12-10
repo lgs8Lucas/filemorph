@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "FileMorph",
+    "tagline": "Convert your files to other formats — right in your browser.",
+    "privacy": "Your files never leave your device: everything is processed locally."
+  },
+  "drop": {
+    "title": "Drop a file here",
+    "or": "or",
+    "browse": "choose a file",
+    "loadError": "Could not open this file. It may be damaged or password-protected.",
+    "unsupported": "This file type isn't supported yet. Supported: {{types}}.",
+    "supported": "Supported: {{types}}"
+  },
+  "file": {
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "change": "Choose another file",
+    "imageOnly": "This file has little or no selectable text (it may be scanned). Text-based formats will be nearly empty — prefer EPUB with page images, PNG or JPG."
+  },
+  "formats": {
+    "heading": "Convert to",
+    "epub": "E-book for Kindle, Kobo, Apple Books…",
+    "docx": "Editable Microsoft Word document",
+    "html": "Web page with headings and paragraphs",
+    "md": "Plain-text markup for notes and docs",
+    "txt": "Just the text, no formatting",
+    "png": "One lossless image per page",
+    "jpg": "One compressed image per page"
+  },
+  "options": {
+    "heading": "Options",
+    "title": "Title",
+    "author": "Author",
+    "epubMode": "EPUB content",
+    "epubText": "Reflowable text",
+    "epubTextHint": "Adapts to any screen; layout and images are lost.",
+    "epubImages": "Page images",
+    "epubImagesHint": "Keeps the exact look; best for scanned or illustrated PDFs.",
+    "cover": "Use first page as cover",
+    "imageWidth": "Image width (px)"
+  },
+  "convert": {
+    "button": "Convert to {{format}}",
+    "extracting": "Reading text… page {{done}} of {{total}}",
+    "working": "Converting… {{done}} of {{total}}",
+    "starting": "Preparing…",
+    "done": "Done! {{file}} ({{size}})",
+    "downloadAgain": "Download again",
+    "error": "Conversion failed: {{message}}"
+  },
+  "labels": {
+    "pageRange": "Pages {{from}}–{{to}}",
+    "page": "Page {{n}}",
+    "contents": "Contents"
+  },
+  "footer": {
+    "note": "Text conversion relies on the file's text layer; complex layouts (columns, tables) are simplified."
+  },
+  "language": "Language"
+}
