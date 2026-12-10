@@ -78,13 +78,13 @@ function toLines(items: TextItem[]): Line[] {
   return lines;
 }
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   if (!values.length) return 0;
   const s = [...values].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)];
 }
 
-function appendLine(paragraph: string, line: string): string {
+export function appendLine(paragraph: string, line: string): string {
   if (!paragraph) return line;
   // Re-join words hyphenated across a line break ("conver-" + "sion").
   if (/[\p{L}]-$/u.test(paragraph) && /^\p{Ll}/u.test(line)) return paragraph.slice(0, -1) + line;

@@ -16,7 +16,7 @@
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
     "change": "Choose another file",
-    "imageOnly": "This file has little or no selectable text (it may be scanned). Text-based formats will be nearly empty — prefer EPUB with page images, PNG or JPG."
+    "imageOnly": "This PDF has little or no selectable text (it is probably scanned). Text recognition (OCR) has been turned on below — it's slower, but extracts the text from the page images. Alternatively, EPUB with page images, PNG or JPG keep the pages as pictures."
   },
   "formats": {
     "heading": "Convert to",
@@ -38,7 +38,11 @@
     "epubImages": "Page images",
     "epubImagesHint": "Keeps the exact look; best for scanned or illustrated PDFs.",
     "cover": "Use first page as cover",
-    "imageWidth": "Image width (px)"
+    "imageWidth": "Image width (px)",
+    "ocrHeading": "Text recognition",
+    "ocr": "Recognize text from page images (OCR)",
+    "ocrHint": "For scanned PDFs. Slower: a few seconds per page. The OCR engine and language data are downloaded once; your file stays on your device.",
+    "ocrLang": "Document language"
   },
   "convert": {
     "button": "Convert to {{format}}",
@@ -47,7 +51,9 @@
     "starting": "Preparing…",
     "done": "Done! {{file}} ({{size}})",
     "downloadAgain": "Download again",
-    "error": "Conversion failed: {{message}}"
+    "error": "Conversion failed: {{message}}",
+    "ocrLoading": "Loading text recognition…",
+    "ocr": "Recognizing text… page {{done}} of {{total}}"
   },
   "labels": {
     "pageRange": "Pages {{from}}–{{to}}",

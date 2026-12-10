@@ -94,3 +94,5 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); margi
 .warning { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.92rem; }
 footer { margin-top: 3rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
 .supported { font-size: 0.82rem; margin-top: 0.75rem !important; }
+.check span { display: flex; flex-direction: column; }
+.hint { color: var(--muted); }

@@ -15,7 +15,7 @@ export interface OutputFormat {
   needsText?: boolean;
 }
 
-export type OptionGroup = 'metadata' | 'epubLayout' | 'imageWidth';
+export type OptionGroup = 'metadata' | 'epubLayout' | 'imageWidth' | 'ocr';
 
 export interface ConvertOptions {
   title: string;
@@ -26,6 +26,10 @@ export interface ConvertOptions {
   epubCover: boolean;
   /** Width in pixels of rendered page images. */
   imageWidth: number;
+  /** Recognize text from page images (OCR) instead of reading the text layer. */
+  ocr: boolean;
+  /** Tesseract language code(s), e.g. 'por' or 'por+eng'. */
+  ocrLang: string;
 }
 
 export interface ConvertLabels {
@@ -35,7 +39,7 @@ export interface ConvertLabels {
 }
 
 export interface Progress {
-  stage: 'extracting' | 'working';
+  stage: 'extracting' | 'working' | 'ocrLoading' | 'ocr';
   done: number;
   total: number;
 }

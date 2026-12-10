@@ -4,11 +4,11 @@ import { extractDocument, openPdf, type ExtractedDocument } from './pdf';
 import { baseName } from '../../lib/util';
 
 const OUTPUTS: OutputFormat[] = [
-  { id: 'epub', ext: 'EPUB', options: ['metadata', 'epubLayout'], needsText: true },
-  { id: 'docx', ext: 'DOCX', options: ['metadata'], needsText: true },
-  { id: 'html', ext: 'HTML', options: ['metadata'], needsText: true },
-  { id: 'md', ext: 'MD', options: ['metadata'], needsText: true },
-  { id: 'txt', ext: 'TXT', options: [], needsText: true },
+  { id: 'epub', ext: 'EPUB', options: ['metadata', 'epubLayout', 'ocr'], needsText: true },
+  { id: 'docx', ext: 'DOCX', options: ['metadata', 'ocr'], needsText: true },
+  { id: 'html', ext: 'HTML', options: ['metadata', 'ocr'], needsText: true },
+  { id: 'md', ext: 'MD', options: ['metadata', 'ocr'], needsText: true },
+  { id: 'txt', ext: 'TXT', options: ['ocr'], needsText: true },
   { id: 'png', ext: 'PNG', options: ['imageWidth'] },
   { id: 'jpg', ext: 'JPG', options: ['imageWidth'] },
 ];
@@ -29,6 +29,8 @@ export const pdfInput: InputFormat = {
     const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
     let text: Promise<ExtractedDocument> | null = null;
+    // OCR results are cached per language; a failed run is dropped so it can be retried.
+    const ocrCache = new Map<string, Promise<ExtractedDocument>>();
     let reportExtraction: ((done: number, total: number) => void) | null = null;
     const getText = () =>
       (text ??= extractDocument(pdf, file.name, (done, total) => reportExtraction?.(done, total)));
@@ -41,10 +43,20 @@ export const pdfInput: InputFormat = {
       isImageOnly: async () => (await getText()).textLength < pdf.numPages * MIN_CHARS_PER_PAGE,
       async convert(outputId, options, labels, onProgress): Promise<ConvertResult> {
         reportExtraction = (done, total) => onProgress({ stage: 'extracting', done, total });
+        const textFor = () => {
+          if (!options.ocr) return getText();
+          let job = ocrCache.get(options.ocrLang);
+          if (!job) {
+            job = import('./ocr').then((m) => m.ocrDocument(pdf, options.title, options.ocrLang, onProgress));
+            job.catch(() => ocrCache.delete(options.ocrLang));
+            ocrCache.set(options.ocrLang, job);
+          }
+          return job;
+        };
         try {
           return await convert(outputId as never, {
             pdf,
-            getText,
+            getText: textFor,
             fileBase: baseName(file.name),
             options,
             labels,

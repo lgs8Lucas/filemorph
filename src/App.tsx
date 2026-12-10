@@ -17,7 +17,23 @@ const DEFAULT_OPTIONS: ConvertOptions = {
   epubMode: 'text',
   epubCover: true,
   imageWidth: 1600,
+  ocr: false,
+  ocrLang: 'eng',
 };
+
+/** Languages offered for OCR (Tesseract codes). */
+const OCR_LANGS = [
+  { code: 'por', label: 'Português' },
+  { code: 'eng', label: 'English' },
+  { code: 'spa', label: 'Español' },
+  { code: 'fra', label: 'Français' },
+  { code: 'deu', label: 'Deutsch' },
+  { code: 'ita', label: 'Italiano' },
+];
+
+/** Default OCR language from the UI language. */
+const ocrLangFor = (uiLang: string | undefined) =>
+  uiLang?.startsWith('pt') ? 'por' : uiLang?.startsWith('es') ? 'spa' : 'eng';
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -41,18 +57,22 @@ export default function App() {
       }
       try {
         const opened = await input.open(file);
-        setOptions((o) => ({ ...o, ...opened.metadata }));
+        setOptions((o) => ({ ...o, ...opened.metadata, ocr: false, ocrLang: ocrLangFor(i18n.resolvedLanguage) }));
         setOutputId(opened.outputs[0]?.id ?? null);
         setImageOnly(false);
         setSource(opened);
         // Analyse the content in the background to warn about image-only files.
-        opened.isImageOnly().then(setImageOnly, () => {});
+        // Image-only files get OCR switched on by default.
+        opened.isImageOnly().then((v) => {
+          setImageOnly(v);
+          if (v) setOptions((o) => ({ ...o, ocr: true }));
+        }, () => {});
       } catch (e) {
         console.error(e);
         setLoadError(t('drop.loadError'));
       }
     },
-    [t],
+    [t, i18n],
   );
 
   const output = source?.outputs.find((o) => o.id === outputId) ?? null;
@@ -81,6 +101,7 @@ export default function App() {
 
   const busy = status.kind === 'busy';
   const has = (group: string) => output?.options.includes(group as never) ?? false;
+  const showOcr = has('ocr') && !(has('epubLayout') && options.epubMode === 'images');
   const showImageWidth = has('imageWidth') || (has('epubLayout') && options.epubMode === 'images');
   const set = <K extends keyof ConvertOptions>(k: K, v: ConvertOptions[K]) => setOptions((o) => ({ ...o, [k]: v }));
 
@@ -140,7 +161,7 @@ export default function App() {
                     key={f.id}
                     role="radio"
                     aria-checked={outputId === f.id}
-                    className={`format ${outputId === f.id ? 'selected' : ''} ${imageOnly && f.needsText && !f.options.includes('epubLayout') ? 'dim' : ''}`}
+                    className={`format ${outputId === f.id ? 'selected' : ''} ${imageOnly && !options.ocr && f.needsText && !f.options.includes('epubLayout') ? 'dim' : ''}`}
                     disabled={busy}
                     onClick={() => {
                       setOutputId(f.id);
@@ -185,6 +206,30 @@ export default function App() {
                       <label className="check">
                         <input type="checkbox" checked={options.epubCover} onChange={(e) => set('epubCover', e.target.checked)} />
                         {t('options.cover')}
+                      </label>
+                    )}
+                  </fieldset>
+                )}
+                {showOcr && (
+                  <fieldset disabled={busy}>
+                    <legend>{t('options.ocrHeading')}</legend>
+                    <label className="check">
+                      <input type="checkbox" checked={options.ocr} onChange={(e) => set('ocr', e.target.checked)} />
+                      <span>
+                        {t('options.ocr')}
+                        <small className="hint">{t('options.ocrHint')}</small>
+                      </span>
+                    </label>
+                    {options.ocr && (
+                      <label className="narrow">
+                        {t('options.ocrLang')}
+                        <select value={options.ocrLang} onChange={(e) => set('ocrLang', e.target.value)}>
+                          {OCR_LANGS.map((l) => (
+                            <option key={l.code} value={l.code}>
+                              {l.label}
+                            </option>
+                          ))}
+                        </select>
                       </label>
                     )}
                   </fieldset>

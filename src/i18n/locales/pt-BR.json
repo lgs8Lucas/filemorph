@@ -16,7 +16,7 @@
     "pages_one": "{{count}} página",
     "pages_other": "{{count}} páginas",
     "change": "Escolher outro arquivo",
-    "imageOnly": "Este arquivo tem pouco ou nenhum texto selecionável (pode ser digitalizado). Formatos de texto ficarão quase vazios — prefira EPUB com imagens das páginas, PNG ou JPG."
+    "imageOnly": "Este PDF tem pouco ou nenhum texto selecionável (provavelmente é digitalizado). O reconhecimento de texto (OCR) foi ativado abaixo — é mais lento, mas extrai o texto das imagens das páginas. Outra opção: EPUB com imagens das páginas, PNG ou JPG mantêm as páginas como imagens."
   },
   "formats": {
     "heading": "Converter para",
@@ -38,7 +38,11 @@
     "epubImages": "Imagens das páginas",
     "epubImagesHint": "Mantém a aparência exata; ideal para PDFs digitalizados ou ilustrados.",
     "cover": "Usar a primeira página como capa",
-    "imageWidth": "Largura da imagem (px)"
+    "imageWidth": "Largura da imagem (px)",
+    "ocrHeading": "Reconhecimento de texto",
+    "ocr": "Reconhecer o texto das imagens das páginas (OCR)",
+    "ocrHint": "Para PDFs digitalizados. Mais lento: alguns segundos por página. O motor de OCR e os dados do idioma são baixados uma vez; seu arquivo continua no seu dispositivo.",
+    "ocrLang": "Idioma do documento"
   },
   "convert": {
     "button": "Converter para {{format}}",
@@ -47,7 +51,9 @@
     "starting": "Preparando…",
     "done": "Pronto! {{file}} ({{size}})",
     "downloadAgain": "Baixar novamente",
-    "error": "A conversão falhou: {{message}}"
+    "error": "A conversão falhou: {{message}}",
+    "ocrLoading": "Carregando o reconhecimento de texto…",
+    "ocr": "Reconhecendo texto… página {{done}} de {{total}}"
   },
   "labels": {
     "pageRange": "Páginas {{from}}–{{to}}",
