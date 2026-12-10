@@ -1,7 +1,8 @@
-import type { ConvertResult, InputFormat, OutputFormat, Source } from '../types';
+import type { ConvertOptions, ConvertResult, InputFormat, OutputFormat, Progress, Source } from '../types';
 import { convert } from './converters';
-import { extractDocument, openPdf, type ExtractedDocument } from './pdf';
+import { extractDocument, openPdf, renderPage, type ExtractedDocument } from './pdf';
 import { baseName } from '../../lib/util';
+import { joinPageBreaks } from '../document';
 
 const OUTPUTS: OutputFormat[] = [
   { id: 'epub', ext: 'EPUB', options: ['metadata', 'epubLayout', 'ocr'], needsText: true },
@@ -45,22 +46,36 @@ export const pdfInput: InputFormat = {
         extractDocument(pdf, file.name, (done, total) => reportExtraction?.(done, total), { figures }),
       );
 
+    const contentFor = (options: ConvertOptions, figures: boolean, onProgress: (p: Progress) => void) =>
+      options.ocr
+        ? cached(`ocr:${options.ocrLang}`, () =>
+            import('./ocr').then((m) => m.ocrDocument(pdf, options.title, options.ocrLang, onProgress)),
+          )
+        : getText(figures);
+
     return {
       file,
       pageCount: pdf.numPages,
       metadata: { title: str(info.Title) || baseName(file.name), author: str(info.Author) },
       outputs: OUTPUTS,
       isImageOnly: async () => (await getText()).textLength < pdf.numPages * MIN_CHARS_PER_PAGE,
-      async convert(outputId, options, labels, onProgress): Promise<ConvertResult> {
+      editor: {
+        async load(options, onProgress) {
+          reportExtraction = (done, total) => onProgress({ stage: 'extracting', done, total });
+          try {
+            return await contentFor(options, true, onProgress);
+          } finally {
+            reportExtraction = null;
+          }
+        },
+        renderPage: async (n, width) => (await renderPage(pdf, n, { maxWidth: width, type: 'image/jpeg', quality: 0.85 })).blob,
+      },
+      async convert(outputId, options, labels, onProgress, edited): Promise<ConvertResult> {
         reportExtraction = (done, total) => onProgress({ stage: 'extracting', done, total });
         // Plain text has no use for pictures; every other output keeps them.
-        const figures = outputId !== 'txt';
+        // Paragraphs that run across pages are joined in the output (not in the editor, which works page by page).
         const textFor = () =>
-          options.ocr
-            ? cached(`ocr:${options.ocrLang}`, () =>
-                import('./ocr').then((m) => m.ocrDocument(pdf, options.title, options.ocrLang, onProgress)),
-              )
-            : getText(figures);
+          (edited ? Promise.resolve(edited) : contentFor(options, outputId !== 'txt', onProgress)).then(joinPageBreaks);
         try {
           return await convert(outputId as never, {
             pdf,

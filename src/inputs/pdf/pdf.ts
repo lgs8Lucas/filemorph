@@ -1,6 +1,7 @@
 import * as pdfjs from 'pdfjs-dist';
 import type { PDFDocumentProxy, TextItem } from 'pdfjs-dist/types/src/display/api';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type { Block, ExtractedDocument, Figure, PageContent } from '../document';
 import {
   centreInside,
   findFigures,
@@ -16,38 +17,7 @@ import {
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
-export interface Figure {
-  kind: 'figure';
-  image: Blob;
-  /** Pixel size of the image. */
-  width: number;
-  height: number;
-  /** Width relative to the page width (0–1), to keep the original proportions. */
-  widthRatio: number;
-  /** Share of the page area the figure covers (0–1). */
-  coverage: number;
-  caption?: string;
-}
-
-export type Block =
-  | { kind: 'heading'; level: 1 | 2 | 3; text: string }
-  | { kind: 'paragraph'; text: string }
-  | Figure;
-
-export interface PageContent {
-  number: number;
-  blocks: Block[];
-}
-
-export interface ExtractedDocument {
-  title: string;
-  author: string;
-  language: string;
-  numPages: number;
-  pages: PageContent[];
-  /** Total characters of extracted text; ~0 usually means a scanned PDF. */
-  textLength: number;
-}
+export type { Block, ExtractedDocument, Figure, PageContent } from '../document';
 
 export type ProgressFn = (done: number, total: number) => void;
 

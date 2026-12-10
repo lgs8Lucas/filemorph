@@ -37,6 +37,12 @@ Result on the test book: table of contents identical to the book's six chapters,
 
 Unit tests: `npm test` (Vitest) for text fixes, layout analysis and chapter splitting.
 
+## Editor (2026-12-10)
+
+- `Source.editor` (optional capability): `load()` returns the same content the text outputs use (cached, so OCR runs once), `renderPage()` renders the original page; `convert(..., edited)` uses the edited copy.
+- The editor works page by page on a copy (`cloneDocument`); pages are compared with `sameBlocks` to show what changed and to restore a page. Edits are dropped when the file or the OCR settings change.
+- Not done: undo/redo, saving edits between visits, editing in EPUB page-image mode (it has no text).
+
 ## Testing
 
 - End-to-end with Playwright (Chromium) on a generated 3-chapter PDF: every format downloaded; Markdown/EPUB content checked (heading detection, chapter split, hyphenation rejoin, XML escaping); every EPUB XHTML/OPF/NCX file parses as valid XML; unsupported file types show the localized error.

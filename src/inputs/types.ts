@@ -49,6 +49,18 @@ export interface ConvertResult {
   fileName: string;
 }
 
+import type { ExtractedDocument } from './document';
+
+export type { Block, ExtractedDocument, Figure, PageContent } from './document';
+
+/** Lets people review and correct the recognized content before converting. */
+export interface SourceEditor {
+  /** Extract (or recognize) the content the text outputs would use. */
+  load(options: ConvertOptions, onProgress: (p: Progress) => void): Promise<ExtractedDocument>;
+  /** Render a page of the original file, for side-by-side comparison. */
+  renderPage(pageNumber: number, width: number): Promise<Blob>;
+}
+
 /** A file that was opened successfully and can be converted. */
 export interface Source {
   file: File;
@@ -59,11 +71,15 @@ export interface Source {
   outputs: OutputFormat[];
   /** Resolves to true when the file has little or no extractable text. */
   isImageOnly(): Promise<boolean>;
+  /** Present when the content can be reviewed and edited. */
+  editor?: SourceEditor;
+  /** `edited`: use this content instead of extracting it again. */
   convert(
     outputId: string,
     options: ConvertOptions,
     labels: ConvertLabels,
     onProgress: (p: Progress) => void,
+    edited?: ExtractedDocument,
   ): Promise<ConvertResult>;
   dispose(): void;
 }

@@ -48,5 +48,6 @@ The drop zone, accepted file types and format picker update automatically.
 
 - **Text formats** (EPUB, DOCX, HTML, MD, TXT) use the PDF's text layer. Lines are rebuilt from text positions; headings are detected by font size relative to the body text; paragraphs by line spacing; words hyphenated across lines are rejoined.
 - **EPUB** has two modes: *reflowable text* (split into chapters by detected headings, or every 10 pages when there are none; optional cover from page 1) and *page images* (fixed-layout EPUB, keeps the exact look — best for scanned PDFs).
+- **Review and edit**: for text outputs, an editor shows each original page next to its recognized content (edit text, change paragraph/heading, merge, reorder, insert or delete blocks, edit image captions, restore a page). The edited content is what gets converted. Paragraphs running across pages are joined automatically in the output.
 - **PNG/JPG** render each page; multi-page documents are downloaded as a ZIP.
 - Scanned (image-only) PDFs are detected and **OCR** (tesseract.js) is enabled to recognize their text. The OCR engine and language data are downloaded on first use; the file itself never leaves the browser.

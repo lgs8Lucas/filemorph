@@ -72,5 +72,42 @@
   },
   "steps": {
     "file": "Escolha o arquivo"
+  },
+  "editor": {
+    "open": "Revisar e editar",
+    "continue": "Continuar editando",
+    "back": "Voltar",
+    "pages": "Páginas",
+    "prev": "Página anterior",
+    "next": "Próxima página",
+    "goTo": "Ir para a página",
+    "modified_zero": "Nenhuma página editada",
+    "modified_one": "{{count}} página editada",
+    "modified_other": "{{count}} páginas editadas",
+    "original": "Original",
+    "edited": "Texto a converter",
+    "pageN": "Página {{n}}",
+    "changed": "editada",
+    "restorePage": "Restaurar página",
+    "emptyPage": "Nenhum conteúdo nesta página.",
+    "addParagraph": "Adicionar parágrafo",
+    "type": "Tipo do bloco",
+    "types": {
+      "p": "Parágrafo",
+      "h1": "Título 1",
+      "h2": "Título 2",
+      "h3": "Título 3"
+    },
+    "figure": "Imagem",
+    "caption": "Legenda (opcional)",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "mergeNext": "Juntar com o próximo",
+    "insertBelow": "Inserir parágrafo abaixo",
+    "delete": "Excluir",
+    "usingEdits_one": "Suas edições ({{count}} página) serão usadas na conversão.",
+    "usingEdits_other": "Suas edições ({{count}} páginas) serão usadas na conversão.",
+    "discard": "Descartar edições",
+    "hint": "Compare cada página com o original e corrija o que foi lido errado. Parágrafos que continuam na página seguinte são unidos automaticamente. Alt+← / Alt+→ mudam de página."
   }
 }
