@@ -18,6 +18,25 @@ Decisions taken while building the first version (2026-12-10).
 - Tesseract tends to merge headings and paragraphs, so lines are regrouped by vertical gaps and line-height changes.
 - Tested end-to-end on a generated scanned PDF (Portuguese, accents): headings, paragraphs and EPUB chapters came out correctly.
 
+## Faithful OCR (2026-12-10)
+
+Driven by a real scanned book (63 pages, ~120 dpi, illustrated). Changes:
+
+- **Illustrations are kept as images.** `layout.findFigures` finds inked regions not covered by confident text, crops them and places them where they were, with the short centred line below as caption (`<figure>`/`<figcaption>` in EPUB/HTML, images in DOCX, a ZIP with `images/` for Markdown). Also applied to text-layer PDFs (pages are rendered when the output keeps images).
+- **Text swallowed into a picture** (line-sized strips at a figure's edge, separated by a blank gap) is re-read as text.
+- **Language auto-detection** from function words (default "Detect automatically"); the first pages are re-read if the guess changes. The wrong model (Portuguese on an English book) roughly doubled the errors.
+- **Page segmentation mode AUTO** (instead of Tesseract's single-block default): keeps pictures, ornaments and headings out of the running text.
+- **"I" misreadings** (`|`, `[`, `]`, `l`, `T`, `TI`, `1`) fixed with English-only rules applied to whole paragraphs (the disambiguating word is often on the next line). Numbers are preserved ("page 1 of", "1 Read the…").
+- **Drop caps**: detected (glued to a line, split off as a line, or dropped entirely and visible only as a deep two-line indent), read alone from a tight crop with a white margin, and put back; the lines beside are re-read without it.
+- **Chapters from drop caps**: in scanned books the centred short lines above a drop-cap paragraph become the chapter heading; EPUB splits on the first heading level that occurs ≥3 times, titles include section names ("Mina's Story — Lucy in danger").
+- **Running headers / page numbers** removed (repeated or numbered short body-size lines at the page edges); larger repeated titles are kept.
+- **Paragraphs** split on first-line indents, measured against the column edge of long lines (dialogue-heavy pages).
+- Quotes normalized to the style the book uses.
+
+Result on the test book: table of contents identical to the book's six chapters, all 21 illustrations + cover extracted with 17 captions, no remaining "I" errors in a scan of the text. Remaining OCR word errors that need a dictionary ("eves"/"eyes", "bis"/"his") are left as is.
+
+Unit tests: `npm test` (Vitest) for text fixes, layout analysis and chapter splitting.
+
 ## Testing
 
 - End-to-end with Playwright (Chromium) on a generated 3-chapter PDF: every format downloaded; Markdown/EPUB content checked (heading detection, chapter split, hyphenation rejoin, XML escaping); every EPUB XHTML/OPF/NCX file parses as valid XML; unsupported file types show the localized error.

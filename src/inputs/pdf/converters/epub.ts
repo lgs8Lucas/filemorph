@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import { splitChapters } from '../chapters';
 import { renderPage } from '../pdf';
 import { escapeXml, uuid } from '../../../lib/util';
+import type { Figure } from '../pdf';
 import { blocksToXhtml, READING_CSS } from './markup';
 import type { ConvertContext, ConvertResult } from './types';
 
@@ -92,10 +93,31 @@ export async function toEpub(ctx: ConvertContext): Promise<ConvertResult> {
       spine.push('cover');
     }
 
-    const chapters = splitChapters(doc, ctx.labels.pageRange);
+    // When page 1 is essentially a picture (a scanned cover), it is the cover:
+    // don't repeat it as the first chapter.
+    const firstPage = doc.pages[0];
+    const coverIsPage1 =
+      options.epubCover && !!firstPage && firstPage.blocks.some((b) => b.kind === 'figure' && b.coverage > 0.5);
+    const content = coverIsPage1 ? { ...doc, pages: doc.pages.slice(1) } : doc;
+
+    // Figures become image files in the book.
+    const figureHrefs = new Map<Figure, string>();
+    const figureSrc = (f: Figure) => {
+      let href = figureHrefs.get(f);
+      if (!href) {
+        href = `images/figure-${figureHrefs.size + 1}.jpg`;
+        figureHrefs.set(f, href);
+        oebps.file(href, f.image);
+        items.push({ id: `fig${figureHrefs.size}`, href, mediaType: 'image/jpeg' });
+      }
+      return href;
+    };
+
+    const chapters = splitChapters(content, ctx.labels.pageRange);
     chapters.forEach((ch, i) => {
       const href = `chapter-${i + 1}.xhtml`;
-      const body = ch.blocks[0]?.kind === 'heading' ? blocksToXhtml(ch.blocks) : `<h2>${escapeXml(ch.title)}</h2>\n${blocksToXhtml(ch.blocks)}`;
+      const html = blocksToXhtml(ch.blocks, figureSrc);
+      const body = ch.blocks[0]?.kind === 'heading' ? html : `<h2>${escapeXml(ch.title)}</h2>\n${html}`;
       oebps.file(href, xhtml(lang, ch.title, body));
       items.push({ id: `ch${i + 1}`, href, mediaType: 'application/xhtml+xml' });
       spine.push(`ch${i + 1}`);

@@ -28,12 +28,22 @@ export const pdfInput: InputFormat = {
     const info = (meta?.info ?? {}) as Record<string, unknown>;
     const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
-    let text: Promise<ExtractedDocument> | null = null;
-    // OCR results are cached per language; a failed run is dropped so it can be retried.
-    const ocrCache = new Map<string, Promise<ExtractedDocument>>();
+    // Extraction results are cached per mode; a failed run is dropped so it can be retried.
+    const cache = new Map<string, Promise<ExtractedDocument>>();
+    const cached = (key: string, run: () => Promise<ExtractedDocument>) => {
+      let job = cache.get(key);
+      if (!job) {
+        job = run();
+        job.catch(() => cache.delete(key));
+        cache.set(key, job);
+      }
+      return job;
+    };
     let reportExtraction: ((done: number, total: number) => void) | null = null;
-    const getText = () =>
-      (text ??= extractDocument(pdf, file.name, (done, total) => reportExtraction?.(done, total)));
+    const getText = (figures = false) =>
+      cached(`text:${figures}`, () =>
+        extractDocument(pdf, file.name, (done, total) => reportExtraction?.(done, total), { figures }),
+      );
 
     return {
       file,
@@ -43,16 +53,14 @@ export const pdfInput: InputFormat = {
       isImageOnly: async () => (await getText()).textLength < pdf.numPages * MIN_CHARS_PER_PAGE,
       async convert(outputId, options, labels, onProgress): Promise<ConvertResult> {
         reportExtraction = (done, total) => onProgress({ stage: 'extracting', done, total });
-        const textFor = () => {
-          if (!options.ocr) return getText();
-          let job = ocrCache.get(options.ocrLang);
-          if (!job) {
-            job = import('./ocr').then((m) => m.ocrDocument(pdf, options.title, options.ocrLang, onProgress));
-            job.catch(() => ocrCache.delete(options.ocrLang));
-            ocrCache.set(options.ocrLang, job);
-          }
-          return job;
-        };
+        // Plain text has no use for pictures; every other output keeps them.
+        const figures = outputId !== 'txt';
+        const textFor = () =>
+          options.ocr
+            ? cached(`ocr:${options.ocrLang}`, () =>
+                import('./ocr').then((m) => m.ocrDocument(pdf, options.title, options.ocrLang, onProgress)),
+              )
+            : getText(figures);
         try {
           return await convert(outputId as never, {
             pdf,

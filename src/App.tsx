@@ -20,11 +20,12 @@ const DEFAULT_OPTIONS: ConvertOptions = {
   epubCover: true,
   imageWidth: 1600,
   ocr: false,
-  ocrLang: 'eng',
+  ocrLang: 'auto',
 };
 
 /** Languages offered for OCR (Tesseract codes). */
 const OCR_LANGS = [
+  { code: 'auto', label: '' },
   { code: 'por', label: 'Português' },
   { code: 'eng', label: 'English' },
   { code: 'spa', label: 'Español' },
@@ -33,9 +34,6 @@ const OCR_LANGS = [
   { code: 'ita', label: 'Italiano' },
 ];
 
-/** Default OCR language from the UI language. */
-const ocrLangFor = (uiLang: string | undefined) =>
-  uiLang?.startsWith('pt') ? 'por' : uiLang?.startsWith('es') ? 'spa' : 'eng';
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -59,7 +57,7 @@ export default function App() {
       }
       try {
         const opened = await input.open(file);
-        setOptions((o) => ({ ...o, ...opened.metadata, ocr: false, ocrLang: ocrLangFor(i18n.resolvedLanguage) }));
+        setOptions((o) => ({ ...o, ...opened.metadata, ocr: false, ocrLang: 'auto' }));
         setOutputId(opened.outputs[0]?.id ?? null);
         setImageOnly(false);
         setSource(opened);
@@ -74,7 +72,7 @@ export default function App() {
         setLoadError(t('drop.loadError'));
       }
     },
-    [t, i18n],
+    [t],
   );
 
   const output = source?.outputs.find((o) => o.id === outputId) ?? null;
@@ -247,7 +245,7 @@ export default function App() {
                           <select value={options.ocrLang} onChange={(e) => set('ocrLang', e.target.value)}>
                             {OCR_LANGS.map((l) => (
                               <option key={l.code} value={l.code}>
-                                {l.label}
+                                {l.code === 'auto' ? t('options.ocrAuto') : l.label}
                               </option>
                             ))}
                           </select>

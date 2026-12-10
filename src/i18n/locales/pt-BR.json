@@ -41,7 +41,8 @@
     "ocrHeading": "Reconhecimento de texto",
     "ocr": "Reconhecer o texto das imagens das páginas (OCR)",
     "ocrHint": "Para PDFs digitalizados. Mais lento: alguns segundos por página. O motor de OCR e os dados do idioma são baixados uma vez; seu arquivo continua no seu dispositivo.",
-    "ocrLang": "Idioma do documento"
+    "ocrLang": "Idioma do documento",
+    "ocrAuto": "Detectar automaticamente"
   },
   "convert": {
     "button": "Converter para {{format}}",
