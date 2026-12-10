@@ -1,16 +1,15 @@
 {
   "app": {
     "name": "FileMorph",
-    "tagline": "Convert your files to other formats — right in your browser.",
-    "privacy": "Your files never leave your device: everything is processed locally."
+    "tagline": "Turn PDFs into EPUB, Word, HTML, Markdown, text or images — with OCR for scanned documents. All in your browser.",
+    "privacy": "100% on your device — nothing is uploaded"
   },
   "drop": {
-    "title": "Drop a file here",
+    "title": "Drop your file here",
     "or": "or",
-    "browse": "choose a file",
+    "browse": "browse your files",
     "loadError": "Could not open this file. It may be damaged or password-protected.",
-    "unsupported": "This file type isn't supported yet. Supported: {{types}}.",
-    "supported": "Supported: {{types}}"
+    "unsupported": "This file type isn't supported yet. Supported: {{types}}."
   },
   "file": {
     "pages_one": "{{count}} page",
@@ -53,7 +52,8 @@
     "downloadAgain": "Download again",
     "error": "Conversion failed: {{message}}",
     "ocrLoading": "Loading text recognition…",
-    "ocr": "Recognizing text… page {{done}} of {{total}}"
+    "ocr": "Recognizing text… page {{done}} of {{total}}",
+    "ready": "All set. The download starts automatically."
   },
   "labels": {
     "pageRange": "Pages {{from}}–{{to}}",
@@ -61,7 +61,15 @@
     "contents": "Contents"
   },
   "footer": {
-    "note": "Text conversion relies on the file's text layer; complex layouts (columns, tables) are simplified."
+    "note": "Text conversion relies on the file's text layer; complex layouts (columns, tables) are simplified.",
+    "brand": "FileMorph — give your files a new shape."
   },
-  "language": "Language"
+  "language": "Language",
+  "hero": {
+    "titleStart": "Give your files",
+    "titleAccent": "a new shape."
+  },
+  "steps": {
+    "file": "Choose a file"
+  }
 }

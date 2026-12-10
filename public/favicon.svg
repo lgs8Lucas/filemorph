@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#4f46e5"/><text x="16" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#fff">⇄</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B3DF5"/>
+      <stop offset="0.55" stop-color="#A13CE0"/>
+      <stop offset="1" stop-color="#FF6A3D"/>
+    </linearGradient>
+  </defs>
+  <!-- Simplified mark for small sizes: bigger page, two lines, two particles. -->
+  <rect width="48" height="48" rx="12" fill="url(#g)"/>
+  <path d="M17 8H26A16 16 0 0 1 26 40H8V17Z" fill="#fff"/>
+  <g stroke="url(#g)" stroke-linecap="round" stroke-width="4.5">
+    <path d="M14 21H25"/>
+    <path d="M14 29H21"/>
+  </g>
+  <circle cx="32" cy="21" r="2.6" fill="url(#g)"/>
+  <circle cx="28.5" cy="29" r="2.6" fill="url(#g)"/>
+</svg>

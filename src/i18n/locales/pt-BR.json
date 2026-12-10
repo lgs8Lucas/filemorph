@@ -1,16 +1,15 @@
 {
   "app": {
     "name": "FileMorph",
-    "tagline": "Converta seus arquivos para outros formatos — direto no navegador.",
-    "privacy": "Seus arquivos nunca saem do seu dispositivo: tudo é processado localmente."
+    "tagline": "Transforme PDFs em EPUB, Word, HTML, Markdown, texto ou imagens — com OCR para documentos digitalizados. Tudo no seu navegador.",
+    "privacy": "100% no seu dispositivo — nada é enviado"
   },
   "drop": {
-    "title": "Solte um arquivo aqui",
+    "title": "Solte seu arquivo aqui",
     "or": "ou",
-    "browse": "escolha um arquivo",
+    "browse": "procure no computador",
     "loadError": "Não foi possível abrir este arquivo. Ele pode estar corrompido ou protegido por senha.",
-    "unsupported": "Este tipo de arquivo ainda não é suportado. Suportados: {{types}}.",
-    "supported": "Suportados: {{types}}"
+    "unsupported": "Este tipo de arquivo ainda não é suportado. Suportados: {{types}}."
   },
   "file": {
     "pages_one": "{{count}} página",
@@ -53,7 +52,8 @@
     "downloadAgain": "Baixar novamente",
     "error": "A conversão falhou: {{message}}",
     "ocrLoading": "Carregando o reconhecimento de texto…",
-    "ocr": "Reconhecendo texto… página {{done}} de {{total}}"
+    "ocr": "Reconhecendo texto… página {{done}} de {{total}}",
+    "ready": "Tudo pronto. O download começa automaticamente."
   },
   "labels": {
     "pageRange": "Páginas {{from}}–{{to}}",
@@ -61,7 +61,15 @@
     "contents": "Sumário"
   },
   "footer": {
-    "note": "A conversão de texto usa a camada de texto do arquivo; layouts complexos (colunas, tabelas) são simplificados."
+    "note": "A conversão de texto usa a camada de texto do arquivo; layouts complexos (colunas, tabelas) são simplificados.",
+    "brand": "FileMorph — dê outra forma aos seus arquivos."
   },
-  "language": "Idioma"
+  "language": "Idioma",
+  "hero": {
+    "titleStart": "Dê outra forma",
+    "titleAccent": "aos seus arquivos."
+  },
+  "steps": {
+    "file": "Escolha o arquivo"
+  }
 }

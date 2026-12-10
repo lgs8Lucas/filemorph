@@ -1,6 +1,8 @@
 # FileMorph
 
-Convert files to other formats entirely in the browser — nothing is uploaded to a server.
+<img src="public/mark.svg" width="56" alt="FileMorph logo" />
+
+Convert files to other formats entirely in the browser — nothing is uploaded to a server. Brand guidelines: [BRAND.md](BRAND.md).
 
 **Supported today:** PDF → EPUB, DOCX, HTML, Markdown, TXT, PNG, JPG.
 

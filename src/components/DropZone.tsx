@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACCEPT, INPUTS } from '../inputs';
+import { Mark } from './Logo';
 
 export function DropZone({ onFile }: { onFile: (file: File) => void }) {
   const { t } = useTranslation();
@@ -26,14 +27,18 @@ export function DropZone({ onFile }: { onFile: (file: File) => void }) {
         if (f) onFile(f);
       }}
     >
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-        <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Mark size={64} animated />
       <p className="drop-title">{t('drop.title')}</p>
-      <p>
-        {t('drop.or')} <span className="link">{t('drop.browse')}</span>
+      <p className="drop-sub">
+        {t('drop.or')} <span className="drop-browse">{t('drop.browse')}</span>
       </p>
-      <p className="supported">{t('drop.supported', { types: INPUTS.map((i) => i.label).join(', ') })}</p>
+      <div className="chips">
+        {INPUTS.map((i) => (
+          <span key={i.id} className="chip">
+            {i.label}
+          </span>
+        ))}
+      </div>
       <input
         ref={input}
         type="file"

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DropZone } from './components/DropZone';
+import { FormatIcon } from './components/FormatIcon';
+import { Logo, Mark } from './components/Logo';
 import { LANGUAGES } from './i18n';
 import { findInput, INPUTS, type ConvertOptions, type ConvertResult, type Progress, type Source } from './inputs';
 import { downloadBlob, formatBytes } from './lib/util';
@@ -105,17 +107,19 @@ export default function App() {
   const showImageWidth = has('imageWidth') || (has('epubLayout') && options.epubMode === 'images');
   const set = <K extends keyof ConvertOptions>(k: K, v: ConvertOptions[K]) => setOptions((o) => ({ ...o, [k]: v }));
 
+  const pct = status.kind === 'busy' && status.progress?.total ? (status.progress.done / status.progress.total) * 100 : null;
+
   return (
     <div className="app">
+      <div className="backdrop" aria-hidden="true" />
       <header className="header">
-        <div className="brand">
-          <span className="logo" aria-hidden>
-            ⇄
-          </span>
-          <h1>{t('app.name')}</h1>
-        </div>
+        <Logo />
         <label className="lang">
           <span className="sr-only">{t('language')}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+          </svg>
           <select value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}>
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -127,47 +131,63 @@ export default function App() {
       </header>
 
       <main>
-        <p className="tagline">{t('app.tagline')}</p>
-        <p className="privacy">🔒 {t('app.privacy')}</p>
+        <section className="hero">
+          <h1>
+            {t('hero.titleStart')} <span className="gradient-text">{t('hero.titleAccent')}</span>
+          </h1>
+          <p className="hero-sub">{t('app.tagline')}</p>
+          <p className="badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            {t('app.privacy')}
+          </p>
+        </section>
 
-        {!source ? (
-          <DropZone onFile={onFile} />
-        ) : (
-          <div className="file-card">
-            <div className="file-icon">{source.file.name.split('.').pop()?.toUpperCase().slice(0, 4)}</div>
-            <div className="file-meta">
-              <strong title={source.file.name}>{source.file.name}</strong>
-              <span>
-                {source.pageCount != null && `${t('file.pages', { count: source.pageCount })} · `}
-                {formatBytes(source.file.size)}
-              </span>
+        <section className="step">
+          <StepTitle n={1} label={t('steps.file')} done={!!source} />
+          {!source ? (
+            <DropZone onFile={onFile} />
+          ) : (
+            <div className="card file-card">
+              <div className="file-icon">{source.file.name.split('.').pop()?.toUpperCase().slice(0, 4)}</div>
+              <div className="file-meta">
+                <strong title={source.file.name}>{source.file.name}</strong>
+                <span>
+                  {source.pageCount != null && `${t('file.pages', { count: source.pageCount })} · `}
+                  {formatBytes(source.file.size)}
+                </span>
+              </div>
+              <button className="ghost" disabled={busy} onClick={() => setSource(null)}>
+                {t('file.change')}
+              </button>
             </div>
-            <button className="link" disabled={busy} onClick={() => setSource(null)}>
-              {t('file.change')}
-            </button>
-          </div>
-        )}
-        {loadError && <p className="error">{loadError}</p>}
+          )}
+          {loadError && <p className="notice error">{loadError}</p>}
+          {source && imageOnly && <p className="notice warning">{t('file.imageOnly')}</p>}
+        </section>
 
         {source && (
           <>
-            {imageOnly && <p className="warning">{t('file.imageOnly')}</p>}
-
-            <section>
-              <h2>{t('formats.heading')}</h2>
-              <div className="formats" role="radiogroup">
+            <section className="step">
+              <StepTitle n={2} label={t('formats.heading')} done={!!output} />
+              <div className="formats" role="radiogroup" aria-label={t('formats.heading')}>
                 {source.outputs.map((f) => (
                   <button
                     key={f.id}
                     role="radio"
                     aria-checked={outputId === f.id}
-                    className={`format ${outputId === f.id ? 'selected' : ''} ${imageOnly && !options.ocr && f.needsText && !f.options.includes('epubLayout') ? 'dim' : ''}`}
+                    className={`format fmt-${f.id} ${outputId === f.id ? 'selected' : ''} ${imageOnly && !options.ocr && f.needsText && !f.options.includes('epubLayout') ? 'dim' : ''}`}
                     disabled={busy}
                     onClick={() => {
                       setOutputId(f.id);
                       setStatus({ kind: 'idle' });
                     }}
                   >
+                    <span className="format-icon">
+                      <FormatIcon id={f.id} />
+                    </span>
                     <span className="ext">{f.ext}</span>
                     <span className="desc">{t(`formats.${f.id}`)}</span>
                   </button>
@@ -176,110 +196,136 @@ export default function App() {
             </section>
 
             {output && output.options.length > 0 && (
-              <section className="options">
-                <h2>{t('options.heading')}</h2>
-                {has('metadata') && (
-                  <div className="row">
-                    <label>
-                      {t('options.title')}
-                      <input value={options.title} disabled={busy} onChange={(e) => set('title', e.target.value)} />
-                    </label>
-                    <label>
-                      {t('options.author')}
-                      <input value={options.author} disabled={busy} onChange={(e) => set('author', e.target.value)} />
-                    </label>
-                  </div>
-                )}
-                {has('epubLayout') && (
-                  <fieldset disabled={busy}>
-                    <legend>{t('options.epubMode')}</legend>
-                    {(['text', 'images'] as const).map((m) => (
-                      <label key={m} className="choice">
-                        <input type="radio" name="epubMode" checked={options.epubMode === m} onChange={() => set('epubMode', m)} />
+              <section className="step">
+                <StepTitle n={3} label={t('options.heading')} />
+                <div className="card options">
+                  {has('metadata') && (
+                    <div className="row">
+                      <label className="field">
+                        <span>{t('options.title')}</span>
+                        <input value={options.title} disabled={busy} onChange={(e) => set('title', e.target.value)} />
+                      </label>
+                      <label className="field">
+                        <span>{t('options.author')}</span>
+                        <input value={options.author} disabled={busy} onChange={(e) => set('author', e.target.value)} />
+                      </label>
+                    </div>
+                  )}
+                  {has('epubLayout') && (
+                    <fieldset disabled={busy}>
+                      <legend>{t('options.epubMode')}</legend>
+                      <div className="segmented">
+                        {(['text', 'images'] as const).map((m) => (
+                          <label key={m} className={`segment ${options.epubMode === m ? 'on' : ''}`}>
+                            <input type="radio" name="epubMode" checked={options.epubMode === m} onChange={() => set('epubMode', m)} />
+                            <strong>{t(m === 'text' ? 'options.epubText' : 'options.epubImages')}</strong>
+                            <small>{t(m === 'text' ? 'options.epubTextHint' : 'options.epubImagesHint')}</small>
+                          </label>
+                        ))}
+                      </div>
+                      {options.epubMode === 'text' && (
+                        <label className="toggle">
+                          <input type="checkbox" checked={options.epubCover} onChange={(e) => set('epubCover', e.target.checked)} />
+                          <span>{t('options.cover')}</span>
+                        </label>
+                      )}
+                    </fieldset>
+                  )}
+                  {showOcr && (
+                    <fieldset disabled={busy}>
+                      <legend>{t('options.ocrHeading')}</legend>
+                      <label className="toggle">
+                        <input type="checkbox" checked={options.ocr} onChange={(e) => set('ocr', e.target.checked)} />
                         <span>
-                          <strong>{t(m === 'text' ? 'options.epubText' : 'options.epubImages')}</strong>
-                          <small>{t(m === 'text' ? 'options.epubTextHint' : 'options.epubImagesHint')}</small>
+                          {t('options.ocr')}
+                          <small>{t('options.ocrHint')}</small>
                         </span>
                       </label>
-                    ))}
-                    {options.epubMode === 'text' && (
-                      <label className="check">
-                        <input type="checkbox" checked={options.epubCover} onChange={(e) => set('epubCover', e.target.checked)} />
-                        {t('options.cover')}
-                      </label>
-                    )}
-                  </fieldset>
-                )}
-                {showOcr && (
-                  <fieldset disabled={busy}>
-                    <legend>{t('options.ocrHeading')}</legend>
-                    <label className="check">
-                      <input type="checkbox" checked={options.ocr} onChange={(e) => set('ocr', e.target.checked)} />
-                      <span>
-                        {t('options.ocr')}
-                        <small className="hint">{t('options.ocrHint')}</small>
-                      </span>
+                      {options.ocr && (
+                        <label className="field narrow">
+                          <span>{t('options.ocrLang')}</span>
+                          <select value={options.ocrLang} onChange={(e) => set('ocrLang', e.target.value)}>
+                            {OCR_LANGS.map((l) => (
+                              <option key={l.code} value={l.code}>
+                                {l.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                    </fieldset>
+                  )}
+                  {showImageWidth && (
+                    <label className="field narrow">
+                      <span>{t('options.imageWidth')}</span>
+                      <select value={options.imageWidth} disabled={busy} onChange={(e) => set('imageWidth', Number(e.target.value))}>
+                        {[800, 1200, 1600, 2400, 3200].map((w) => (
+                          <option key={w} value={w}>
+                            {w}
+                          </option>
+                        ))}
+                      </select>
                     </label>
-                    {options.ocr && (
-                      <label className="narrow">
-                        {t('options.ocrLang')}
-                        <select value={options.ocrLang} onChange={(e) => set('ocrLang', e.target.value)}>
-                          {OCR_LANGS.map((l) => (
-                            <option key={l.code} value={l.code}>
-                              {l.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                  </fieldset>
-                )}
-                {showImageWidth && (
-                  <label className="narrow">
-                    {t('options.imageWidth')}
-                    <select value={options.imageWidth} disabled={busy} onChange={(e) => set('imageWidth', Number(e.target.value))}>
-                      {[800, 1200, 1600, 2400, 3200].map((w) => (
-                        <option key={w} value={w}>
-                          {w}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                  )}
+                </div>
               </section>
             )}
 
             {output && (
-              <div className="actions">
+              <section className="card action-bar">
                 <button className="primary" disabled={busy} onClick={run}>
+                  {busy ? <span className="spinner" aria-hidden="true" /> : <FormatIcon id={output.id} />}
                   {t('convert.button', { format: output.ext })}
                 </button>
-                {status.kind === 'busy' && (
-                  <div className="progress" aria-live="polite">
-                    <progress value={status.progress?.total ? status.progress.done : undefined} max={status.progress?.total || undefined} />
-                    <span>
-                      {status.progress
-                        ? t(`convert.${status.progress.stage}`, { done: status.progress.done, total: status.progress.total })
-                        : t('convert.starting')}
-                    </span>
-                  </div>
-                )}
-                {status.kind === 'done' && (
-                  <p className="success" aria-live="polite">
-                    {t('convert.done', { file: status.result.fileName, size: formatBytes(status.result.blob.size) })}{' '}
-                    <button className="link" onClick={() => downloadBlob(status.result.blob, status.result.fileName)}>
-                      {t('convert.downloadAgain')}
-                    </button>
-                  </p>
-                )}
-                {status.kind === 'error' && <p className="error">{t('convert.error', { message: status.message })}</p>}
-              </div>
+                <div className="action-status" aria-live="polite">
+                  {status.kind === 'busy' && (
+                    <>
+                      <div className={`bar ${pct == null ? 'indeterminate' : ''}`}>
+                        <div className="bar-fill" style={pct != null ? { width: `${pct}%` } : undefined} />
+                      </div>
+                      <span className="muted">
+                        {status.progress
+                          ? t(`convert.${status.progress.stage}`, { done: status.progress.done, total: status.progress.total })
+                          : t('convert.starting')}
+                      </span>
+                    </>
+                  )}
+                  {status.kind === 'done' && (
+                    <p className="success">
+                      <span className="check-dot" aria-hidden="true">✓</span>
+                      <span>
+                        {t('convert.done', { file: status.result.fileName, size: formatBytes(status.result.blob.size) })}{' '}
+                        <button className="link" onClick={() => downloadBlob(status.result.blob, status.result.fileName)}>
+                          {t('convert.downloadAgain')}
+                        </button>
+                      </span>
+                    </p>
+                  )}
+                  {status.kind === 'error' && <p className="error">{t('convert.error', { message: status.message })}</p>}
+                  {status.kind === 'idle' && <span className="muted">{t('convert.ready')}</span>}
+                </div>
+              </section>
             )}
           </>
         )}
       </main>
 
-      <footer>{t('footer.note')}</footer>
+      <footer className="footer">
+        <div className="footer-brand">
+          <Mark size={22} />
+          <span>{t('footer.brand')}</span>
+        </div>
+        <p>{t('footer.note')}</p>
+      </footer>
     </div>
+  );
+}
+
+function StepTitle({ n, label, done = false }: { n: number; label: string; done?: boolean }) {
+  return (
+    <h2 className="step-title">
+      <span className={`step-num ${done ? 'done' : ''}`}>{done ? '✓' : n}</span>
+      {label}
+    </h2>
   );
 }
